@@ -1,8 +1,11 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <inputhandler.h>
 
 int main(int argc, char *argv[])
 {
+    auto inputHandler = InputHandler();
+
     QGuiApplication app(argc, argv);
 
     QQmlApplicationEngine engine;
