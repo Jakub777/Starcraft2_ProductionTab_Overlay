@@ -4,21 +4,24 @@ import QtQuick.Controls.Fusion
 
 Item {
     id: root
-    width: 300
+    width: 30
     height: 300
 
     property int bar_value: 0
-    property int lasting_time: 15 * 1000
-    // interval co 1 pixel paska
+    property int lasting_time: 3 * 1000
+
     readonly property int fps: 60
     readonly property int frametime: 1 / fps * 1000
+    // interval co 1 pixel paska, ale nie mniej niz 60fps
     readonly property int timer_interval: ( lasting_time / bar.width) > frametime ? ( lasting_time / bar.width) : frametime
 
-    property date last_start_date: new Date()
-    // property date last_end_date: last_start_date + lasting_time
+    property date last_start_date: new Date(0)
+    property date ongoing_start_date: new Date(0)
 
     property var date_container: []
     property int container_size: 0
+
+    property int debugCounter: 0
 
     ProgressBar {
         id: bar
@@ -38,17 +41,42 @@ Item {
         repeat: true
         onTriggered: {
             var now = new Date()
-            var elapsed = now - root.last_start_date
+            var elapsed = now - root.ongoing_start_date
 
+            // we are in loop
             if (elapsed < root.lasting_time) {
-                // console.log('elapsed1: ' + elapsed.toString() + ', bar_value: ' + bar_value.toString())
+                // console.log(
+                //             ', START time: ' + root.ongoing_start_date.toString() +
+                //             ', ELAPed('+ root.debugCounter.toString() + '): ' + elapsed.toString() +
+                //             ', VARv: ' + root.bar_value.toString() +
+                //             ' -'
+                //             )
                 root.bar_value += interval
             }
+            // do we leave loop, or go for next element
             else {
-                running = false
-                root.bar_value = 0
-                // console.log('elapsed2: ' + elapsed.toString())
+                container_size--
+                if (container_size > 0){
+                    startNext()
+                }
+                else
+                {
+                    end()
+                }
             }
+        }
+        function startNext() {
+            var now = new Date()
+            root.last_start_date = date_container.shift()
+            root.ongoing_start_date = last_start_date
+
+            root.bar_value = (now.getTime() - last_start_date.getTime() )
+            root.debugCounter++
+            return 0
+        }
+        function end() {
+            timer.running = false
+            root.bar_value = 0
         }
     }
     Rectangle {
@@ -84,10 +112,6 @@ Item {
                 id: counter_text
                 text: qsTr("count: " + container_size.toString() )
             }
-            Text {
-                id: counter_last_date
-                text: qsTr("date: " + last_start_date.toString() )
-            }
         }
     }
     Button{
@@ -99,7 +123,12 @@ Item {
         onPressed: {
             timer.running = true
             root.last_start_date = new Date()
-            root.date_container.push( last_start_date )
+            if (container_size == 0)
+                ongoing_start_date = last_start_date
+
+            if (container_size > 0)
+                root.date_container.push( last_start_date )
+
             root.container_size++
             // debug logs
             console.log('timer interval: ' + root.timer_interval.toString())
