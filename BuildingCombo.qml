@@ -84,7 +84,7 @@ Item {
         color: "red"
         width: parent.width
         height: 5
-        anchors.centerIn: parent
+        anchors.top: bar.bottom
     }
     Rectangle {
         id: blue
@@ -110,7 +110,7 @@ Item {
             spacing: 5
             Text {
                 id: counter_text
-                text: qsTr("count: " + container_size.toString() )
+                text: qsTr("ct: " + container_size.toString() )
             }
         }
     }
